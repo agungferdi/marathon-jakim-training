@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, fromKey, toKey } from './dates';
-import { BLOCK_START, PLAN_START, RACE_DATE, SESSIONS, SPEED_ON_SATURDAY, TOTAL_WEEKS, WEEK_SUMMARIES, getSession, raceSplits } from './plan';
+import { BLOCK_START, PLAN_START, RACE_DATE, SESSIONS, SPEED_ON_FRIDAY, TOTAL_WEEKS, WEEK_SUMMARIES, getSession, raceSplits } from './plan';
 
 const planDays = () => [...SESSIONS.values()].filter((s) => s.type !== 'past');
-const moved = (date: string) => date >= SPEED_ON_SATURDAY.from && date <= SPEED_ON_SATURDAY.until;
+const moved = (date: string) => date >= SPEED_ON_FRIDAY.from && date <= SPEED_ON_FRIDAY.until;
 
 describe('training block', () => {
   it('ends with the race on Sunday 13 June 2027', () => {
@@ -28,7 +28,7 @@ describe('training block', () => {
   it('keeps Monday and Friday as rest days, and runs 5 days a week', () => {
     for (const s of planDays()) {
       const dow = fromKey(s.date).getDay();
-      if (dow === 1 || dow === 5 || (dow === 4 && moved(s.date))) expect(s.type, s.date).toBe('rest');
+      if (dow === 1 || (dow === 5 && !moved(s.date)) || (dow === 4 && moved(s.date))) expect(s.type, s.date).toBe('rest');
       else expect(s.type, s.date).not.toBe('rest');
     }
   });
@@ -37,18 +37,20 @@ describe('training block', () => {
     for (const s of planDays()) {
       const dow = fromKey(s.date).getDay();
       if (s.week < 1) continue;
-      const speedDay = moved(s.date) ? 6 : 3;
+      const speedDay = moved(s.date) ? 5 : 3;
       if (dow === speedDay) expect(s.type, s.date).toBe('speed');
       else expect(s.type, s.date).not.toBe('speed');
       if (dow === 0) expect(['lsd', 'tempoLong', 'test', 'race']).toContain(s.type);
     }
   });
 
-  it('moves speed to Saturday and rests on Thursday until 12 December', () => {
+  it('moves speed to Friday and rests on Thursday until 12 December', () => {
     expect(getSession('2026-11-25')!.type).toBe('easy');
     expect(getSession('2026-11-26')!.type).toBe('rest');
-    expect(getSession('2026-11-28')!.type).toBe('speed');
-    expect(getSession('2026-12-12')!.type).toBe('speed');
+    expect(getSession('2026-11-27')!.type).toBe('speed');
+    expect(getSession('2026-11-28')!.type).toBe('easy');
+    expect(getSession('2026-12-11')!.type).toBe('speed');
+    expect(getSession('2026-12-18')!.type).toBe('rest');
     expect(getSession('2026-12-16')!.type).toBe('speed');
     expect(getSession('2026-12-17')!.type).toBe('easy');
     expect(getSession('2026-12-19')!.type).toBe('easy');

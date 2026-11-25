@@ -253,29 +253,23 @@ const friday = (): Draft => ({
   notes: ['Saturday is short and easy, and Sunday is the key run of the week. Arrive at both rested.'],
 });
 
-// ── Temporary reschedule: until Sat 12 Dec 2026, speed work moves to Saturday and
-// Thursday becomes a rest day. Thursday's base run moves to Wednesday, and Saturday's
-// short jog before the long run drops out, so these weeks have four runs.
-export const SPEED_ON_SATURDAY = { from: BLOCK_START, until: '2026-12-12' };
+// ── Temporary reschedule: until Sat 12 Dec 2026, speed work moves to Friday and
+// Thursday becomes a rest day. Thursday's base run moves to Wednesday. Still five runs a week.
+export const SPEED_ON_FRIDAY = { from: BLOCK_START, until: '2026-12-12' };
 
 const thursdayRest = (): Draft => ({
   type: 'rest',
   short: 'Rest',
   title: 'Rest day',
   segments: [],
-  purpose: 'No running. Until 12 December your speed session is on Saturday, so Thursday is a rest day.',
+  purpose: 'No running. Until 12 December your speed session is on Friday, so Thursday is your rest day. Arrive at Friday fresh.',
 });
 
-const fridayBeforeSpeed = (): Draft => ({
-  ...friday(),
-  notes: ['Saturday is speed day and Sunday is the long run. Arrive at both rested.'],
-});
-
-const speedOnSaturday = (draft: Draft): Draft => ({
+const speedOnFriday = (draft: Draft): Draft => ({
   ...draft,
   notes: [
     ...(draft.notes ?? []),
-    'Moved from Wednesday. The long run is tomorrow, so keep the hard parts controlled and don’t add extra reps.',
+    'Moved from Wednesday. Saturday is easy and Sunday is the long run, so keep the hard parts controlled and don’t add extra reps.',
   ],
 });
 
@@ -379,7 +373,7 @@ const WEEKS: WeekDef[] = [
   // ── Rebuild
   {
     phase: 'rebuild',
-    focus: 'Four runs, all controlled. Strides return.',
+    focus: 'Five runs, all controlled. Strides return.',
     tue: easy(6),
     wed: speed('Strides', 'Easy run + strides', 'A gentle first speed day. Strides wake up fast-twitch fibres and good form without any real fatigue.', [
       seg('Easy running', 5.4, 'easy'),
@@ -943,9 +937,9 @@ function build() {
 
   WEEKS.forEach((w, i) => {
     const mon = addDays(WEEK0_MONDAY, i * 7);
-    const moved = toKey(mon) >= SPEED_ON_SATURDAY.from && toKey(addDays(mon, 5)) <= SPEED_ON_SATURDAY.until;
+    const moved = toKey(mon) >= SPEED_ON_FRIDAY.from && toKey(addDays(mon, 4)) <= SPEED_ON_FRIDAY.until;
     const days: (Draft | null)[] = moved
-      ? [monday(w.phase), w.tue, w.thu, thursdayRest(), fridayBeforeSpeed(), speedOnSaturday(w.wed), w.sun]
+      ? [monday(w.phase), w.tue, w.thu, thursdayRest(), speedOnFriday(w.wed), w.sat, w.sun]
       : [monday(w.phase), w.tue, w.wed, w.thu, friday(), w.sat, w.sun];
     let km = 0;
     days.forEach((draft, d) => {
