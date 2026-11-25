@@ -91,15 +91,15 @@ describe('run log', () => {
 
   it('counts due runs, weekly totals and recent base-run pace', () => {
     const tue = '2026-11-24';
-    const wed = '2026-11-25';
-    const logs = { [tue]: { km: 8, sec: 8 * 380 }, [wed]: { km: 9, sec: 9 * 330 } };
-    const due = dueSessions(logs, '2026-11-25');
-    expect(due.at(-1)!.date).toBe(wed); // logged today counts
+    const sat = '2026-11-28'; // speed day until 12 Dec
+    const logs = { [tue]: { km: 8, sec: 8 * 380 }, [sat]: { km: 9, sec: 9 * 330 } };
+    const due = dueSessions(logs, '2026-11-28');
+    expect(due.at(-1)!.date).toBe(sat); // logged today counts
     expect(due.every((s) => s.type !== 'rest')).toBe(true);
     const w1 = weeklyTotals(logs)[1];
     expect(w1.run).toBe(17);
     expect(w1.runsDone).toBe(2);
-    expect(w1.runsPlanned).toBe(5);
-    expect(recentEasyPace(logs, '2026-11-25', '2026-10-29')).toBe(380);
+    expect(w1.runsPlanned).toBe(4);
+    expect(recentEasyPace(logs, '2026-11-28', '2026-10-31')).toBe(380);
   });
 });
