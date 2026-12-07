@@ -85,5 +85,6 @@ export type SupabaseResult =
 export type GarminState =
   | { status: 'loading' }
   | { status: 'off'; message: string }
+  | { status: 'locked'; /** the last passcode was wrong */ wrong: boolean }
   | { status: 'error'; message: string }
   | { status: 'ready'; data: GarminSnapshot; refreshing: boolean; /** why the last refresh failed */ error?: string };

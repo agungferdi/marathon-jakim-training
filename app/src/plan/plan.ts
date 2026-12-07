@@ -1,5 +1,5 @@
-import { addDays, fromKey, toKey } from './dates';
-import { ZONES, type PaceSet, type ZoneKey } from './zones';
+import { addDays, fromKey, toKey } from './dates.js';
+import { ZONES, type PaceSet, type ZoneKey } from './zones.js';
 
 // ───────────────────────────── Types ─────────────────────────────
 

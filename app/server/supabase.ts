@@ -1,7 +1,7 @@
-// Saves Garmin activities to Supabase (table: garmin_activities, see ../supabase/garmin_activities.sql).
+// Saves Garmin activities to Supabase (table: garmin_activities, see ../../supabase/garmin_activities.sql).
 // Server-only: uses the secret key, which must never reach the browser bundle.
-import type { ActivityRow } from './src/garmin/normalize.ts';
-import type { SupabaseResult } from './src/garmin/types.ts';
+import type { ActivityRow } from '../src/garmin/normalize.js';
+import type { SupabaseResult } from '../src/garmin/types.js';
 
 const TABLE = 'garmin_activities';
 const CHUNK = 200;

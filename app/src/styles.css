@@ -1971,6 +1971,38 @@ button.cell:hover {
   padding: 7px 16px;
   font-size: 14px;
 }
+.gsync__lock {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.gpass {
+  max-width: 520px;
+  padding: 20px 22px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.gpass__label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.gpass__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gpass__input {
+  flex: 1 1 200px;
+}
+.gpass__hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
 .gsync__saved {
   display: inline-flex;
   align-items: center;

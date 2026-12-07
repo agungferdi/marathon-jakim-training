@@ -41,6 +41,11 @@ SUPABASE_SECRET_KEY=sb_secret_…         # server-only: no VITE_ prefix
 Create the table once with `supabase/garmin_activities.sql` (Supabase SQL editor). It has Row Level
 Security on and no policies, so only the secret key can read or write it.
 
-Garmin and Supabase calls run in the Vite dev/preview server (`app/garmin-plugin.ts`,
-`app/supabase-sync.ts`), so the keys never reach the browser. A static `npm run build` has no Garmin
-section data.
+Garmin and Supabase calls only run server-side, so the keys never reach the browser. The logic is in
+`app/server/` and is served two ways:
+
+- **Locally:** the Vite dev/preview server (`app/garmin-plugin.ts`) reads `app/.env.local`.
+- **On Vercel:** the function `app/api/garmin.ts`. In Vercel → Project → Settings → Environment
+  Variables, add `GARMIN_PERSONAL_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and
+  **`GARMIN_PASSCODE`**, then redeploy. On Vercel the endpoint refuses to serve without a passcode;
+  the site asks for it once per device.

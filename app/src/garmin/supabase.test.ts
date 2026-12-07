@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { activityRow } from './normalize';
-import { saveActivities } from '../../supabase-sync';
+import { saveActivities } from '../../server/supabase';
 
 const RAW = {
   activityId: 25305099745,

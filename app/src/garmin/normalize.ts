@@ -1,6 +1,6 @@
 // Turns raw Garmin Connect Personal API responses into a GarminSnapshot.
 // Runs on the dev server (garmin-plugin.ts). Pure functions, so it is easy to test.
-import type { GActivity, GDay, GVo2 } from './types';
+import type { GActivity, GDay, GVo2 } from './types.js';
 
 type Raw = Record<string, unknown>;
 

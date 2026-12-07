@@ -30,7 +30,7 @@ const LOAD_WEEKS = 12;
 const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
-  const { state, refresh } = useGarmin();
+  const { state, refresh, unlock, lock, hasPasscode } = useGarmin();
 
   return (
     <section className="block garmin" id="garmin" aria-labelledby="garmin-title">
@@ -39,12 +39,14 @@ export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
           From your watch
         </h2>
         <p className="block__lead">
-          Recovery, training load and runs from Garmin Connect, checked against the plan. Your API key stays on this
-          computer; the page only sees the numbers.
+          Recovery, training load and runs from Garmin Connect, checked against the plan. Your API keys stay on the
+          server; the page only sees the numbers.
         </p>
       </div>
 
-      <div className="gsync" role="status">
+      {state.status === 'locked' && <PasscodeForm wrong={state.wrong} onUnlock={unlock} />}
+
+      <div className="gsync" role="status" hidden={state.status === 'locked'}>
         <span className={`gsync__dot gsync__dot--${state.status}`} aria-hidden="true" />
         <span className="gsync__text">
           {state.status === 'loading' && 'Loading from Garmin…'}
@@ -71,6 +73,11 @@ export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
             {state.status === 'ready' && state.refreshing ? 'Syncing…' : 'Sync my runs'}
           </button>
         )}
+        {state.status === 'ready' && hasPasscode() && (
+          <button className="glog__use gsync__lock" onClick={lock}>
+            Lock on this device
+          </button>
+        )}
       </div>
 
       {state.status === 'ready' && state.error && <p className="gnote gnote--warn">{state.error}</p>}
@@ -89,6 +96,44 @@ export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
 
       {state.status === 'ready' && <GarminBody data={state.data} logs={logs} onOpen={onOpen} onSave={onSave} onImport={onImport} />}
     </section>
+  );
+}
+
+function PasscodeForm({ wrong, onUnlock }: { wrong: boolean; onUnlock: (code: string) => void }) {
+  const [code, setCode] = useState('');
+  return (
+    <form
+      className="gpass"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (code.trim()) onUnlock(code);
+      }}
+    >
+      <label className="gpass__label" htmlFor="gpass">
+        Your Garmin data is private. Enter your passcode to see it on this device.
+      </label>
+      <div className="gpass__row">
+        <input
+          id="gpass"
+          className="field__input gpass__input"
+          type="password"
+          autoComplete="current-password"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          aria-invalid={wrong || undefined}
+          aria-describedby={wrong ? 'gpass-err' : undefined}
+        />
+        <button className="btn btn--ink" type="submit" disabled={!code.trim()}>
+          Unlock
+        </button>
+      </div>
+      {wrong && (
+        <p className="field__err" id="gpass-err" role="alert">
+          That passcode isn’t right. Try again.
+        </p>
+      )}
+      <p className="gpass__hint">It’s remembered on this device until you lock it again.</p>
+    </form>
   );
 }
 
