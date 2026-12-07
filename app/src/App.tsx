@@ -69,7 +69,7 @@ export default function App() {
           onPickWeek={pickWeek}
           onRestore={restore}
         />
-        <GarminSection logs={logs} onOpen={open} onSave={save} onImport={restore} />
+        <GarminSection logs={logs} onOpen={open} onImport={restore} />
         <Reasoning />
         <ZonesTable />
         <RaceDayPlan onOpen={open} />

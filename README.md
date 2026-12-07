@@ -23,8 +23,9 @@ Add `?today=2027-03-03` to the URL to preview the app on another date. The plan 
 The **From your watch** section reads Garmin Connect through Garmin's official
 [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api): a morning
 readiness check, sleep, HRV, resting HR, Body Battery, training load (acute vs chronic, computed from
-HR-zone time), VO2max, and your Garmin runs checked against the plan, with one click to add them to
-the training log.
+HR-zone time), VO2max, and your Garmin runs checked against the plan. Garmin runs fill the training
+log automatically: each planned day you ran gets Garmin's distance, time and heart rate, and any feel
+and notes you add are kept.
 
 **Sync my runs** fetches the latest Garmin activities and upserts them into the Supabase table
 `garmin_activities` (by Garmin activity id, so re-syncing never duplicates). Opening the app syncs too.

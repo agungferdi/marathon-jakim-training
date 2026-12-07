@@ -2210,18 +2210,19 @@ button.cell:hover {
   color: var(--ink-3);
 }
 
-.gimport {
+.gauto {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 78ch;
   margin-bottom: 14px;
-}
-.gimport > p:first-child {
-  flex: 1 1 380px;
-  max-width: 66ch;
-  color: var(--ink-2);
   font-size: 15px;
+  color: var(--ink-2);
+}
+.gauto .status {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
 }
 .glog {
   font-weight: 700;

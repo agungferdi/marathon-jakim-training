@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combineRuns, importable, loadSeries, loadZone, readiness, runDays, trimp } from './analysis';
+import { autoFill, combineRuns, loadSeries, loadZone, readiness, runDays, trimp } from './analysis';
 import { dayKeys, isRunType, normalizeActivity, normalizeDays, normalizeVo2 } from './normalize';
 import { getSession } from '../plan/plan';
 import type { GActivity, GDay } from './types';
@@ -118,7 +118,7 @@ describe('runs against the plan', () => {
     ).toEqual({ km: 11.02, sec: 4371, hr: 156 });
   });
 
-  it('matches days to plan sessions and only imports unlogged plan runs', () => {
+  it('matches days to plan sessions', () => {
     // find a loggable and a rest day in the first plan week
     const run = '2026-11-24';
     const rest = '2026-11-23';
@@ -136,7 +136,28 @@ describe('runs against the plan', () => {
     expect(days[0].logMatches).toBe(true);
     expect(days[1].check).toBeDefined();
     expect(days[2].planNote).toBe('Rest day in the plan');
-    expect(Object.keys(importable(days))).toEqual([run]);
+    // the matching day is already in the log; only the unlogged plan day needs filling
+    expect(Object.keys(autoFill(days))).toEqual([run]);
+  });
+
+  it('fills the log from Garmin, keeping feel and notes, and is stable once applied', () => {
+    const acts = [
+      act({ date: '2026-11-24', km: 8.04, sec: 2900, hr: 148 }),
+      act({ date: '2026-11-25', km: 6.5, sec: 2500, hr: 150 }),
+      act({ date: '2026-11-26', km: 5, sec: 1700, hr: 40 }), // implausible HR: not stored
+    ];
+    // a hand-typed "as planned" entry with a note, and a different manual entry
+    const logs = {
+      '2026-11-24': { km: 8, sec: 3000, feel: 'ok' as const, notes: 'humid' },
+      '2026-11-26': { km: 5, sec: 1700 },
+    };
+    const fill = autoFill(runDays(acts, logs));
+    expect(fill).toEqual({
+      '2026-11-24': { km: 8.04, sec: 2900, hr: 148, feel: 'ok', notes: 'humid' },
+      '2026-11-25': { km: 6.5, sec: 2500, hr: 150 },
+    });
+    // applying it once means nothing is left to fill
+    expect(autoFill(runDays(acts, { ...logs, ...fill }))).toEqual({});
   });
 });
 

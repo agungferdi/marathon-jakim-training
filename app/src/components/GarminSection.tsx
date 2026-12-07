@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, fmtClock, fmtPace, fmtShort, fmtWeekday, fromKey, toKey } from '../plan/dates';
 import { getSession } from '../plan/plan';
 import { fmtKm, type LogBook, type RunLog } from '../log/log';
@@ -6,7 +6,7 @@ import {
   LOAD_ZONES,
   fmtEffect,
   fmtHours,
-  importable,
+  autoFill,
   loadSeries,
   loadZone,
   readiness,
@@ -22,14 +22,13 @@ import { TimeChart } from './TimeChart';
 interface Props {
   logs: LogBook;
   onOpen: (key: string) => void;
-  onSave: (key: string, entry: RunLog) => void;
   onImport: (entries: Record<string, RunLog>) => number;
 }
 
 const LOAD_WEEKS = 12;
 const TIME = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
+export function GarminSection({ logs, onOpen, onImport }: Props) {
   const { state, refresh, unlock, lock, hasPasscode } = useGarmin();
 
   return (
@@ -94,7 +93,7 @@ export function GarminSection({ logs, onOpen, onSave, onImport }: Props) {
       )}
       {state.status === 'loading' && <div className="gskeleton" aria-hidden="true" />}
 
-      {state.status === 'ready' && <GarminBody data={state.data} logs={logs} onOpen={onOpen} onSave={onSave} onImport={onImport} />}
+      {state.status === 'ready' && <GarminBody data={state.data} logs={logs} onOpen={onOpen} onImport={onImport} />}
     </section>
   );
 }
@@ -137,7 +136,7 @@ function PasscodeForm({ wrong, onUnlock }: { wrong: boolean; onUnlock: (code: st
   );
 }
 
-function GarminBody({ data, logs, onOpen, onSave, onImport }: { data: GarminSnapshot } & Props) {
+function GarminBody({ data, logs, onOpen, onImport }: { data: GarminSnapshot } & Props) {
   const days = data.days;
   const todaySession = getSession(data.today);
   const ready = useMemo(() => readiness(days, todaySession), [days, todaySession]);
@@ -156,7 +155,7 @@ function GarminBody({ data, logs, onOpen, onSave, onImport }: { data: GarminSnap
       <TrainingLoad data={data} />
 
       <h3 className="dash__h">Garmin runs against the plan</h3>
-      <RunsTable data={data} logs={logs} onOpen={onOpen} onSave={onSave} onImport={onImport} />
+      <RunsTable data={data} logs={logs} onOpen={onOpen} onImport={onImport} />
     </>
   );
 }
@@ -402,13 +401,28 @@ function TrainingLoad({ data }: { data: GarminSnapshot }) {
 
 const SHOW = 10;
 
-function RunsTable({ data, logs, onOpen, onSave, onImport }: { data: GarminSnapshot } & Props) {
+function RunsTable({ data, logs, onOpen, onImport }: { data: GarminSnapshot } & Props) {
   const [showAll, setShowAll] = useState(false);
-  const [msg, setMsg] = useState('');
+  const [filled, setFilled] = useState(0);
   const rows = useMemo(() => runDays(data.activities, logs), [data, logs]);
-  const toImport = useMemo(() => importable(rows), [rows]);
-  const n = Object.keys(toImport).length;
+  const fill = useMemo(() => autoFill(rows), [rows]);
+  // what has been written this session, so a value the log can't store is never retried in a loop
+  const applied = useRef(new Set<string>());
+
+  // Garmin runs fill the training log on their own: no typing runs in by hand.
+  useEffect(() => {
+    const fresh = Object.fromEntries(
+      Object.entries(fill).filter(([date, e]) => !applied.current.has(`${date}|${e.km}|${e.sec}|${e.hr}`)),
+    );
+    const n = Object.keys(fresh).length;
+    if (!n) return;
+    for (const [date, e] of Object.entries(fresh)) applied.current.add(`${date}|${e.km}|${e.sec}|${e.hr}`);
+    onImport(fresh);
+    setFilled((f) => f + n);
+  }, [fill, onImport]);
+
   const visible = showAll ? rows : rows.slice(0, SHOW);
+  const planned = rows.filter((r) => r.session).length;
 
   if (!rows.length) {
     return (
@@ -418,26 +432,18 @@ function RunsTable({ data, logs, onOpen, onSave, onImport }: { data: GarminSnaps
     );
   }
 
-  const doImport = () => {
-    const added = onImport(toImport);
-    setMsg(`Added ${added} ${added === 1 ? 'run' : 'runs'} to your training log. The weekly chart above now includes them.`);
-  };
-
   return (
     <>
-      <div className="gimport">
-        <p>
-          {n
-            ? `${n} planned ${n === 1 ? 'run is' : 'runs are'} on Garmin but not in your training log yet. Adding them fills the log and the weekly distance chart; runs you already logged are left alone.`
-            : 'Every planned run on Garmin is in your training log.'}
-        </p>
-        <button className="btn btn--ink" onClick={doImport} disabled={!n}>
-          {n ? `Add ${n} ${n === 1 ? 'run' : 'runs'} to the log` : 'Log is up to date'}
-        </button>
-        <p className="dash__msg" role="status">
-          {msg}
-        </p>
-      </div>
+      <p className="gauto" role="status">
+        <StatusIcon ok />
+        <span>
+          {filled > 0
+            ? `Filled ${filled} ${filled === 1 ? 'run' : 'runs'} into your training log from Garmin. `
+            : ''}
+          Every planned run on Garmin goes into your training log automatically ({planned} so far): distance, time and
+          heart rate from your watch, with any feel and notes you add kept.
+        </span>
+      </p>
 
       <div className="tablewrap">
         <table className="runs runs--garmin">
@@ -460,7 +466,7 @@ function RunsTable({ data, logs, onOpen, onSave, onImport }: { data: GarminSnaps
           </thead>
           <tbody>
             {visible.map((r) => (
-              <RunRow key={r.date} r={r} onOpen={onOpen} onSave={onSave} />
+              <RunRow key={r.date} r={r} onOpen={onOpen} />
             ))}
           </tbody>
         </table>
@@ -474,7 +480,7 @@ function RunsTable({ data, logs, onOpen, onSave, onImport }: { data: GarminSnaps
   );
 }
 
-function RunRow({ r, onOpen, onSave }: { r: RunDay; onOpen: (key: string) => void; onSave: (key: string, entry: RunLog) => void }) {
+function RunRow({ r, onOpen }: { r: RunDay; onOpen: (key: string) => void }) {
   const d = fromKey(r.date);
   const g = r.garmin;
   const parts = r.runs.length > 1 ? `${r.runs.length} runs: ${r.runs.map((a) => `${fmtKm(a.km)}`).join(' + ')} km` : null;
@@ -514,19 +520,11 @@ function RunRow({ r, onOpen, onSave }: { r: RunDay; onOpen: (key: string) => voi
       </td>
       <td>
         {!r.session ? (
-          <span className="runs__missed">–</span>
-        ) : !r.logged ? (
-          <span className="runs__missed">Not logged</span>
-        ) : r.logMatches ? (
+          <span className="runs__missed">Not a plan day</span>
+        ) : r.logged && r.logMatches ? (
           <span className="glog">In log</span>
         ) : (
-          <button
-            className="glog__use"
-            onClick={() => onSave(r.date, { ...r.logged!, km: g.km, sec: g.sec, ...(g.hr ? { hr: g.hr } : {}) })}
-            title={`Your log says ${fmtKm(r.logged.km)} km in ${fmtClock(r.logged.sec)}. Replace with Garmin's numbers? Feel and notes are kept.`}
-          >
-            Use Garmin numbers
-          </button>
+          <span className="runs__missed">Adding…</span>
         )}
       </td>
     </tr>

@@ -103,7 +103,7 @@ export interface RunDay {
   logMatches: boolean;
 }
 
-const sameRun = (a: RunLog, b: RunLog) => Math.abs(a.km - b.km) < 0.05 && Math.abs(a.sec - b.sec) < 30;
+const sameRun = (a: RunLog, b: RunLog) => Math.abs(a.km - b.km) < 0.005 && Math.abs(a.sec - b.sec) < 1;
 
 /** Each day with at least one Garmin run since the plan started, newest first. */
 export function runDays(activities: GActivity[], logs: LogBook): RunDay[] {
@@ -130,10 +130,23 @@ export function runDays(activities: GActivity[], logs: LogBook): RunDay[] {
     });
 }
 
-/** Log entries to create from Garmin: plan sessions you ran but haven't logged yet. */
-export function importable(days: RunDay[]): Record<string, RunLog> {
+/**
+ * Log entries to write from Garmin, so runs never need logging by hand: every plan session with a
+ * Garmin run gets Garmin's distance, time and heart rate. Feel and notes you added are kept, and
+ * entries that already match are left alone (so applying the result twice changes nothing).
+ */
+export function autoFill(days: RunDay[]): Record<string, RunLog> {
   const out: Record<string, RunLog> = {};
-  for (const d of days) if (d.session && !d.logged) out[d.date] = d.garmin;
+  for (const d of days) {
+    if (!d.session || !(d.garmin.km > 0 && d.garmin.sec > 0)) continue;
+    // the log only stores heart rates in a plausible range
+    const hr = d.garmin.hr !== undefined && d.garmin.hr >= 60 && d.garmin.hr <= 230 ? d.garmin.hr : undefined;
+    const hrChanged = hr !== undefined && d.logged?.hr !== hr;
+    if (d.logged && d.logMatches && !hrChanged) continue;
+    const entry: RunLog = { ...d.logged, km: d.garmin.km, sec: d.garmin.sec };
+    if (hr !== undefined) entry.hr = hr;
+    out[d.date] = entry;
+  }
   return out;
 }
 
