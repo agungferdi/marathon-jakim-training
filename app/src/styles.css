@@ -1521,33 +1521,6 @@ button.cell:hover {
   color: var(--ink-2);
 }
 
-.dash__backup {
-  margin-top: 26px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.dash__backup > p:first-child {
-  flex: 1 1 360px;
-  max-width: 64ch;
-}
-.dash__backupbtns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.dash__msg {
-  flex-basis: 100%;
-  font-weight: 700;
-  color: var(--ink);
-}
-.dash__msg:empty {
-  display: none;
-}
-
 @keyframes slide-in {
   from {
     transform: translateX(40px);

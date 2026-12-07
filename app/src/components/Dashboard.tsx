@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { addDays, fmtClock, fmtPace, fmtShort, fmtWeekday, fromKey, toKey } from '../plan/dates';
 import {
   checkRun,
@@ -19,12 +19,11 @@ interface Props {
   firstKey: string | null;
   onOpen: (key: string) => void;
   onPickWeek: (week: number) => void;
-  onRestore: (raw: unknown) => number;
 }
 
 const SHOW = 8;
 
-export function Dashboard({ logs, today, currentWeek, firstKey, onOpen, onPickWeek, onRestore }: Props) {
+export function Dashboard({ logs, today, currentWeek, firstKey, onOpen, onPickWeek }: Props) {
   const todayKey = toKey(today);
   const [showAll, setShowAll] = useState(false);
 
@@ -167,59 +166,6 @@ export function Dashboard({ logs, today, currentWeek, firstKey, onOpen, onPickWe
           )}
         </div>
       )}
-
-      <Backup logs={logs} onRestore={onRestore} />
     </section>
-  );
-}
-
-function Backup({ logs, onRestore }: { logs: LogBook; onRestore: (raw: unknown) => number }) {
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState('');
-  const count = Object.keys(logs).length;
-
-  const download = () => {
-    const body = JSON.stringify({ app: 'jakim-2027-plan', version: 1, exportedAt: new Date().toISOString(), runs: logs }, null, 2);
-    const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `jakim-2027-log-${toKey(new Date())}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setMsg(`Downloaded ${count} ${count === 1 ? 'run' : 'runs'}.`);
-  };
-
-  const restore = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const json = JSON.parse(await file.text());
-      const n = onRestore(json && typeof json === 'object' && 'runs' in json ? json.runs : json);
-      setMsg(n ? `Restored ${n} ${n === 1 ? 'run' : 'runs'} from the backup.` : 'That file has no runs from this plan.');
-    } catch {
-      setMsg('That file isn’t a training-log backup. Choose a .json file downloaded from this page.');
-    }
-  };
-
-  return (
-    <div className="dash__backup">
-      <p>
-        Your log is saved in this browser only. Download a backup now and then, so you can restore it after clearing
-        your browser or on another device.
-      </p>
-      <div className="dash__backupbtns">
-        <button className="btn btn--ghost" onClick={download} disabled={!count}>
-          Download backup
-        </button>
-        <button className="btn btn--ghost" onClick={() => fileRef.current?.click()}>
-          Restore from backup
-        </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
-      </div>
-      <p className="dash__msg" role="status">
-        {msg}
-      </p>
-    </div>
   );
 }

@@ -48,7 +48,7 @@ export function useLog() {
     [update],
   );
 
-  /** Merge a restored backup. Entries in the backup win. Returns how many were restored. */
+  /** Merge entries into the log (used by Garmin auto-fill). Incoming entries win. Returns how many were merged. */
   const restore = useCallback(
     (raw: unknown) => {
       const incoming = sanitize(raw);

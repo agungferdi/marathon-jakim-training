@@ -67,7 +67,6 @@ export default function App() {
           firstKey={upNext?.session.date ?? null}
           onOpen={open}
           onPickWeek={pickWeek}
-          onRestore={restore}
         />
         <GarminSection logs={logs} onOpen={open} onImport={restore} />
         <Reasoning />
