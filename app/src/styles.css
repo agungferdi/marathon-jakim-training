@@ -1940,6 +1940,299 @@ button.cell:hover {
   max-width: 78ch;
 }
 
+/* ───────────── From your watch (Garmin) ───────────── */
+
+.gsync {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.gsync__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ref);
+}
+.gsync__dot--ready {
+  background: var(--ok);
+}
+.gsync__dot--loading {
+  background: var(--tlr);
+  animation: gpulse 1.2s ease-in-out infinite;
+}
+.gsync__dot--error {
+  background: var(--warn);
+}
+.gsync__btn {
+  padding: 7px 16px;
+  font-size: 14px;
+}
+.gsync__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--ok);
+}
+.gsync__saved .status {
+  width: 15px;
+  height: 15px;
+}
+@keyframes gpulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.gnote {
+  margin: -6px 0 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.gnote--warn {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.gskeleton {
+  height: 220px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--line-2), var(--paper), var(--line-2));
+  background-size: 200% 100%;
+  animation: gshimmer 1.4s linear infinite;
+}
+@keyframes gshimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* morning check: a pre-dawn card, like the hero */
+.gready {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 22px;
+  padding: 22px 26px 20px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--night) 0%, var(--night-2) 70%, var(--night-3) 100%);
+  color: var(--moon);
+}
+.gready::after {
+  /* the horizon: warmer the more recovered you are */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--ph-leadin), var(--ph-build), var(--sun));
+}
+.gready--easy::after {
+  background: linear-gradient(90deg, var(--ph-leadin), var(--ph-base));
+}
+.gready--back-off::after {
+  background: var(--ph-leadin);
+}
+.gready__eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--moon-soft);
+}
+.gready__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.1;
+  color: #fff;
+  max-width: 40ch;
+}
+.gready__head .status {
+  width: 24px;
+  height: 24px;
+  margin-top: 3px;
+}
+.gready--go .status--on circle {
+  fill: #2fa36b;
+}
+.gready .status--off circle {
+  fill: #e0782e;
+}
+.gready__why {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--moon);
+  font-size: 15px;
+}
+.gready__foot {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--moon-soft);
+  max-width: 72ch;
+}
+
+.dash--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ggrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.ggrid > .chart {
+  min-width: 0;
+}
+
+.gchart .lg::before,
+.gchart .tiprow::before {
+  background: var(--c);
+}
+.gchart .lg--box::before,
+.gchart .tiprow--box::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.gchart .lg--band::before {
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ok-tint);
+  border: 1px solid #b9dcc8;
+}
+.gchart__sub {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.gchart__line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.gchart__pt {
+  fill: var(--c);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.gchart__band {
+  fill: var(--ok-tint);
+  opacity: 0.85;
+}
+.gchart__ref {
+  stroke: var(--ref);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+.gchart__empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--ink-3);
+  font-size: 15px;
+}
+.sl rect:not([fill='transparent']) {
+  transition: opacity 0.15s;
+}
+.sl.is-hover rect:not([fill='transparent']) {
+  opacity: 0.8;
+}
+
+.gzone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.gzone.is-on {
+  color: var(--ok);
+}
+.gzone.is-off {
+  color: var(--warn);
+}
+.gzone .status {
+  width: 15px;
+  height: 15px;
+}
+.gload__text {
+  margin: -6px 0 16px;
+  max-width: 70ch;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.gfoot {
+  margin-top: 8px;
+  max-width: 80ch;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.gimport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-bottom: 14px;
+}
+.gimport > p:first-child {
+  flex: 1 1 380px;
+  max-width: 66ch;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.glog {
+  font-weight: 700;
+  color: var(--ok);
+}
+.glog::before {
+  content: '✓ ';
+}
+.glog__use {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lsd);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.glog__use:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .dash--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dash--5 .dash__stat:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dash--5 .dash__stat:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 900px) {
+  .ggrid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ───────────── Responsive ───────────── */
 
 @media (max-width: 900px) {
@@ -2121,6 +2414,39 @@ button.cell:hover {
     content: ' /km';
     color: var(--ink-3);
     font-size: 13px;
+  }
+
+  /* Garmin runs: day + check on top, plan, then Garmin numbers, then the log status */
+  .runs--garmin td:nth-child(5):not(:empty)::after {
+    content: ' bpm';
+  }
+  .runs--garmin td:nth-child(4):not(:empty)::after {
+    content: ' /km';
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .runs--garmin td:nth-child(3) {
+    grid-column: 1 / -1;
+    display: block;
+  }
+  .runs--garmin td:nth-child(7) {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .dash--5 .dash__stat:nth-child(n) {
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+  }
+  .dash--5 .dash__stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .dash--5 .dash__stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .gready {
+    padding: 18px 18px 18px;
   }
 
   .panel {

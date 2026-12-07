@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Calendar } from './components/Calendar';
 import { Dashboard } from './components/Dashboard';
 import { DetailPanel } from './components/DetailPanel';
+import { GarminSection } from './components/GarminSection';
 import { Hero } from './components/Hero';
 import { RaceDayPlan, Reasoning, ZonesTable } from './components/Sections';
 import { addDays, fromKey, toKey } from './plan/dates';
@@ -68,6 +69,7 @@ export default function App() {
           onPickWeek={pickWeek}
           onRestore={restore}
         />
+        <GarminSection logs={logs} onOpen={open} onSave={save} onImport={restore} />
         <Reasoning />
         <ZonesTable />
         <RaceDayPlan onOpen={open} />

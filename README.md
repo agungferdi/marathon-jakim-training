@@ -17,3 +17,30 @@ npm run build
 ```
 
 Add `?today=2027-03-03` to the URL to preview the app on another date. The plan itself lives in `app/src/plan/plan.ts`.
+
+## Garmin and Supabase
+
+The **From your watch** section reads Garmin Connect through Garmin's official
+[Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api): a morning
+readiness check, sleep, HRV, resting HR, Body Battery, training load (acute vs chronic, computed from
+HR-zone time), VO2max, and your Garmin runs checked against the plan, with one click to add them to
+the training log.
+
+**Sync my runs** fetches the latest Garmin activities and upserts them into the Supabase table
+`garmin_activities` (by Garmin activity id, so re-syncing never duplicates). Opening the app syncs too.
+
+Setup, in `app/.env.local` (git-ignored):
+
+```bash
+GARMIN_PERSONAL_API_KEY=GCDC_…          # connect.garmin.com/app/settings/personalApiToken
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+SUPABASE_SECRET_KEY=sb_secret_…         # server-only: no VITE_ prefix
+```
+
+Create the table once with `supabase/garmin_activities.sql` (Supabase SQL editor). It has Row Level
+Security on and no policies, so only the secret key can read or write it.
+
+Garmin and Supabase calls run in the Vite dev/preview server (`app/garmin-plugin.ts`,
+`app/supabase-sync.ts`), so the keys never reach the browser. A static `npm run build` has no Garmin
+section data.
