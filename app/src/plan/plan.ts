@@ -64,7 +64,7 @@ export const PHASES: Record<PhaseKey, Phase> = {
     key: 'rebuild',
     name: 'Rebuild',
     blurb:
-      'Five runs a week, mostly easy. Strides, fartlek and hills wake your legs up. Long runs climb back to 18 km.',
+      'Five runs a week, mostly easy. Strides, fartlek and a first short tempo wake your legs up. Long runs climb back to 18 km.',
   },
   base: {
     key: 'base',
@@ -173,8 +173,6 @@ const P_INTERVAL =
   'Intervals raise your VO₂max, the ceiling of your aerobic engine. A higher ceiling makes 5:27/km a smaller fraction of your maximum, so it feels easier for longer.';
 const P_TEMPO =
   'Threshold running pushes back the point where lactate builds up faster than you can clear it. This is the single most useful speed session for a marathoner.';
-const P_HILLS =
-  'Hills build power in your calves, glutes and hips with less pounding than flat speedwork. That strength holds your stride together late in the race.';
 const P_FARTLEK =
   'Unstructured speed. It reintroduces faster running gently and teaches you to change gear and recover while still moving.';
 const P_REPS =
@@ -253,16 +251,17 @@ const friday = (): Draft => ({
   notes: ['Saturday is short and easy, and Sunday is the key run of the week. Arrive at both rested.'],
 });
 
-// ── Temporary reschedule: until Sat 12 Dec 2026, speed work moves to Friday and
-// Thursday becomes a rest day. Thursday's base run moves to Wednesday. Still five runs a week.
-export const SPEED_ON_FRIDAY = { from: BLOCK_START, until: '2026-12-12' };
+// ── Temporary reschedule: until Sat 5 Dec 2026, speed work moved to Friday and
+// Thursday became a rest day. Thursday's base run moved to Wednesday. Still five runs a week.
+// From the week of 7 Dec the normal pattern is back: speed on Wednesday, rest on Friday.
+export const SPEED_ON_FRIDAY = { from: BLOCK_START, until: '2026-12-05' };
 
 const thursdayRest = (): Draft => ({
   type: 'rest',
   short: 'Rest',
   title: 'Rest day',
   segments: [],
-  purpose: 'No running. Until 12 December your speed session is on Friday, so Thursday is your rest day. Arrive at Friday fresh.',
+  purpose: 'No running. Until 5 December your speed session is on Friday, so Thursday is your rest day. Arrive at Friday fresh.',
 });
 
 const speedOnFriday = (draft: Draft): Draft => ({
@@ -399,13 +398,19 @@ const WEEKS: WeekDef[] = [
   },
   {
     phase: 'rebuild',
-    focus: 'Hill strength. Long run to 18 km.',
+    focus: 'First short tempo. Long run to 18 km.',
     tue: easy(7),
-    wed: speed('Hills', 'Hill repeats, 8 × 30 s', P_HILLS, [
-      wu(3),
-      reps('8 × 30 s uphill', times(8, 0.12), 0.12, 'hills', 'Strong drive up, jog slowly back down. Flyover ramps work well in Jakarta.'),
-      cd(3),
-    ]),
+    wed: speed(
+      'Tempo',
+      'Tempo, 2 × 2 km',
+      P_TEMPO,
+      [
+        wu(2.5),
+        reps('2 × 2 km at threshold', [2, 2], 0.4, 'threshold', '2 min easy jog between.'),
+        cd(2),
+      ],
+      ['Your first tempo of the block. Comfortably hard: you could say a few words, not chat. Finish feeling you could do one more.'],
+    ),
     thu: easy(8, { day: 'thu' }),
     sat: easy(5, { day: 'sat' }),
     sun: lsd(18),
@@ -580,12 +585,12 @@ const WEEKS: WeekDef[] = [
   },
   {
     phase: 'build',
-    focus: 'Lighter week. Hills and 14 km at race pace in two blocks.',
+    focus: 'Lighter week. Short intervals and 14 km at race pace in two blocks.',
     down: true,
     tue: easy(8),
-    wed: speed('Hills', 'Hill repeats, 10 × 45 s', P_HILLS, [
+    wed: speed('Intervals', 'Intervals, 8 × 400 m', P_INTERVAL + ' Short reps keep the legs sharp in a lighter week.', [
       wu(3),
-      reps('10 × 45 s uphill', times(10, 0.18), 0.18, 'hills', 'Strong drive up, slow jog down.'),
+      reps('8 × 400 m at interval pace', times(8, 0.4), 0.2, 'interval', '200 m jog between reps.'),
       strides(4),
       cd(2),
     ]),

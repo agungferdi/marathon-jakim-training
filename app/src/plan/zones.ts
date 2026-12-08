@@ -13,8 +13,7 @@ export type ZoneKey =
   | 'threshold'
   | 'interval'
   | 'rep'
-  | 'strides'
-  | 'hills';
+  | 'strides';
 
 export type PaceSet = 'foundation' | 'sharpening';
 
@@ -125,16 +124,6 @@ export const ZONES: Record<ZoneKey, Zone> = {
     intensity: 1,
     color: 'var(--z-strides)',
   },
-  hills: {
-    key: 'hills',
-    name: 'Hill reps',
-    pace: { foundation: 'by effort', sharpening: 'by effort' },
-    sec: { foundation: 330, sharpening: 330 },
-    hr: 'ignore',
-    feel: 'Strong drive up a steady slope (a flyover ramp works). Jog back down.',
-    intensity: 0.94,
-    color: 'var(--z-hills)',
-  },
 };
 
 export const ZONE_ORDER: ZoneKey[] = [
@@ -146,7 +135,6 @@ export const ZONE_ORDER: ZoneKey[] = [
   'interval',
   'rep',
   'strides',
-  'hills',
   'recovery',
 ];
 

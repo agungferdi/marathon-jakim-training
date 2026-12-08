@@ -44,16 +44,28 @@ describe('training block', () => {
     }
   });
 
-  it('moves speed to Friday and rests on Thursday until 12 December', () => {
+  it('moves speed to Friday and rests on Thursday until 5 December', () => {
     expect(getSession('2026-11-25')!.type).toBe('easy');
     expect(getSession('2026-11-26')!.type).toBe('rest');
     expect(getSession('2026-11-27')!.type).toBe('speed');
     expect(getSession('2026-11-28')!.type).toBe('easy');
-    expect(getSession('2026-12-11')!.type).toBe('speed');
+    expect(getSession('2026-12-04')!.type).toBe('speed');
+    expect(getSession('2026-12-11')!.type).toBe('rest');
     expect(getSession('2026-12-18')!.type).toBe('rest');
     expect(getSession('2026-12-16')!.type).toBe('speed');
     expect(getSession('2026-12-17')!.type).toBe('easy');
     expect(getSession('2026-12-19')!.type).toBe('easy');
+  });
+
+  it('has a tempo run on Wednesday 9 December and no hill sessions anywhere', () => {
+    const wed = getSession('2026-12-09')!;
+    expect(wed.type).toBe('speed');
+    expect(wed.title).toBe('Tempo, 2 × 2 km');
+    expect(wed.segments.some((s) => s.zone === 'threshold')).toBe(true);
+    expect(getSession('2026-12-10')!.type).toBe('easy');
+    for (const s of SESSIONS.values()) {
+      expect(`${s.title} ${s.short}`, s.date).not.toMatch(/hill/i);
+    }
   });
 
   it('alternates LSD and tempo long runs every other week', () => {

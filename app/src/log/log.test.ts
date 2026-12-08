@@ -91,7 +91,7 @@ describe('run log', () => {
 
   it('counts due runs, weekly totals and recent base-run pace', () => {
     const tue = '2026-11-24';
-    const fri = '2026-11-27'; // speed day until 12 Dec
+    const fri = '2026-11-27'; // speed day until 5 Dec
     const logs = { [tue]: { km: 8, sec: 8 * 380 }, [fri]: { km: 9, sec: 9 * 330 } };
     const due = dueSessions(logs, '2026-11-27');
     expect(due.at(-1)!.date).toBe(fri); // logged today counts

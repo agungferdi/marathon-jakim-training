@@ -199,7 +199,7 @@ export function DetailPanel({ dateKey, log, onSave, onRemove, onNavigate, onClos
                         </p>
                         <p className="seg__target">
                           {seg.paceText ?? `${z.pace[s.paceSet]}${/\d/.test(z.pace[s.paceSet]) ? ' /km' : ''}`}
-                          {s.type !== 'race' && !['strides', 'hills'].includes(seg.zone) && <> with HR {z.hr}</>}
+                          {s.type !== 'race' && seg.zone !== 'strides' && <> with HR {z.hr}</>}
                         </p>
                         {seg.detail && <p className="seg__detail">{seg.detail}</p>}
                       </div>
